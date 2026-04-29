@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlexyaAI - Transform Images to Videos & Upscale</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #050509;
+            --bg-tertiary: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-purple: #a855f7;
+            --accent-blue: #3b82f6;
+            --accent-yellow: #ffcc00;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            width: 100%;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .logo img {
+            height: 22px;
+            width: auto;
+        }
+
+        nav {
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (min-width: 1024px) {
+            nav {
+                display: flex;
+            }
+        }
+
+        nav a {
+            padding: 8px 10px;
+            font-size: 15px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--text-primary);
+        }
+
+        .auth-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 9999px;
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-color);
+            padding: 48px 16px 56px;
+        }
+
+        .hero-background {
+            position: absolute;
+            inset: 0;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+
+        .gradient-orb-1 {
+            left: -128px;
+            top: 0;
+            width: 256px;
+            height: 256px;
+            background: rgba(147, 51, 234, 0.4);
+        }
+
+        .gradient-orb-2 {
+            right: 0;
+            top: 160px;
+            width: 288px;
+            height: 288px;
+            background: rgba(59, 130, 246, 0.4);
+        }
+
+        .hero-content {
+            position: relative;
+            max-width: 896px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding-top: 24px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 9999px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .hero-badge:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .badge-new {
+            background: #2d5cf3;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .hero h1 {
+            margin-top: 24px;
+            font-size: 30px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        @media (min-width: 640px) {
+            .hero h1 {
+                font-size: 36px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .hero h1 {
+                font-size: 48px;
+            }
+        }
+
+        .hero p {
+            margin-top: 16px;
+            max-width: 672px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        @media (min-width: 640px) {
+            .hero p {
+                font-size: 16px;
+            }
+        }
+
+        .hero-cta {
+            margin-top: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .hero-cta {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        .btn-lg {
+            height: 40px;
+            padding: 8px 20px;
+            font-size: 14px;
+        }
+
+        @media (min-width: 640px) {
+            .btn-lg {
+                font-size: 16px;
+                padding: 8px 24px;
+            }
+        }
+
+        /* Features Section */
+        .features {
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            padding: 48px 16px;
+        }
+
+        @media (min-width: 640px) {
+            .features {
+                padding: 64px 24px;
+            }
+        }
+
+        .features-content {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .features-tagline {
+            text-align: center;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        @media (min-width: 640px) {
+            .features-tagline {
+                font-size: 20px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .features-tagline {
+                font-size: 32px;
+            }
+        }
+
+        .features-tagline strong {
+            color: var(--text-primary);
+        }
+
+        .features-tagline span {
+            color: var(--text-muted);
+        }
+
+        .features h2 {
+            margin-top: 64px;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        @media (min-width: 640px) {
+            .features h2 {
+                font-size: 30px;
+            }
+        }
+
+        .features-subtitle {
+            margin-top: 12px;
+            max-width: 672px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        @media (min-width: 640px) {
+            .features-subtitle {
+                font-size: 16px;
+            }
+        }
+
+        /* Use Cases Section */
+        .use-cases {
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(to bottom, var(--bg-secondary), var(--bg-primary), var(--bg-primary));
+            padding: 32px 16px 48px;
+        }
+
+        @media (min-width: 640px) {
+            .use-cases {
+                padding: 64px 24px 64px;
+            }
+        }
+
+        .use-cases-header {
+            max-width: 1280px;
+            margin: 0 auto 32px;
+        }
+
+        @media (min-width: 1024px) {
+            .use-cases-header {
+                margin: 0 auto 64px;
+            }
+        }
+
+        .use-cases-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        @media (min-width: 640px) {
+            .use-cases-header h2 {
+                font-size: 24px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .use-cases-header h2 {
+                font-size: 26px;
+            }
+        }
+
+        .use-cases-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        @media (min-width: 1024px) {
+            .use-cases-content {
+                flex-direction: row;
+                align-items: flex-start;
+                gap: 48px;
+            }
+        }
+
+        .use-cases-list {
+            order: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        @media (min-width: 1024px) {
+            .use-cases-list {
+                order: 1;
+                width: 45%;
+            }
+        }
+
+        .use-case-item {
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(23, 23, 23, 0.9);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .use-case-item.active {
+            background: rgba(23, 23, 23, 0.9);
+            border-color: transparent;
+            color: var(--text-primary);
+        }
+
+        .use-case-item:not(.active) {
+            color: var(--text-muted);
+        }
+
+        .use-case-item:not(.active):hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+        }
+
+        .use-case-item h3 {
+            font-size: 20px;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+
+        .use-case-item:not(.active) h3 {
+            opacity: 0.4;
+        }
+
+        .use-case-item:hover h3 {
+            opacity: 1;
+        }
+
+        .use-case-item p {
+            margin-top: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .use-case-item:not(.active) p {
+            color: var(--text-secondary);
+        }
+
+        .use-case-btn {
+            margin-top: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .use-case-btn:hover {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        .use-case-video {
+            order: 1;
+            position: sticky;
+            top: 12px;
+            width: 100%;
+            margin-bottom: auto;
+        }
+
+        @media (min-width: 1024px) {
+            .use-case-video {
+                order: 2;
+                width: 55%;
+                position: static;
+            }
+        }
+
+        .video-container {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            border-radius: 8px;
+            background: var(--bg-primary);
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.75);
+        }
+
+        .video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Workflow Section */
+        .workflow {
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            padding: 48px 16px;
+        }
+
+        @media (min-width: 640px) {
+            .workflow {
+                padding: 64px 24px;
+            }
+        }
+
+        .workflow-content {
+            max-width: 1152px;
+            margin: 0 auto;
+        }
+
+        .workflow h2 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        @media (min-width: 640px) {
+            .workflow h2 {
+                font-size: 36px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .workflow h2 {
+                font-size: 40px;
+            }
+        }
+
+        /* Pricing Section */
+        .pricing {
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(to bottom, var(--bg-secondary), var(--bg-primary));
+            padding: 48px 16px;
+        }
+
+        @media (min-width: 640px) {
+            .pricing {
+                padding: 64px 24px;
+            }
+        }
+
+        .pricing-content {
+            max-width: 1408px;
+            margin: 0 auto;
+        }
+
+        .pricing-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .pricing-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+        }
+
+        @media (min-width: 640px) {
+            .pricing-header h2 {
+                font-size: 30px;
+            }
+        }
+
+        .pricing-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        @media (min-width: 1024px) {
+            .pricing-grid {
+                flex-wrap: nowrap;
+                justify-content: space-between;
+            }
+        }
+
+        .pricing-card {
+            width: 100%;
+            max-width: 384px;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            background: rgba(23, 23, 23, 0.5);
+            transition: all 0.3s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 640px) {
+            .pricing-card {
+                width: calc(50% - 6px);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .pricing-card {
+                width: calc(25% - 13.5px);
+            }
+        }
+
+        .pricing-card:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .pricing-card.popular {
+            border-color: rgba(255, 204, 0, 0.4);
+        }
+
+        .pricing-card.best-value {
+            border-color: rgba(168, 85, 247, 0.4);
+        }
+
+        .pricing-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            background: var(--accent-yellow);
+            border-radius: 0 0 0 12px;
+        }
+
+        .pricing-card.best-value .pricing-badge {
+            background: var(--accent-purple);
+        }
+
+        .pricing-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .pricing-card.starter h3,
+        .pricing-card.studio h3 {
+            color: #64748b;
+        }
+
+        .pricing-card.pro h3 {
+            color: var(--accent-yellow);
+        }
+
+        .pricing-card.power-user h3 {
+            color: var(--accent-purple);
+        }
+
+        .pricing-price {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .pricing-details {
+            flex: 1;
+            margin-top: 24px;
+            padding: 20px;
+            border-radius: 8px;
+            background: rgba(23, 23, 23, 0.5);
+            border: 1px solid rgba(31, 41, 55, 0.5);
+        }
+
+        .pricing-credits {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .pricing-rate {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #64748b;
+            background: rgba(100, 116, 139, 0.2);
+            border: 1px solid rgba(100, 116, 139, 0.4);
+            border-radius: 9999px;
+            margin-bottom: 12px;
+        }
+
+        .pricing-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .pricing-features li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .feature-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .pricing-card.starter .feature-dot,
+        .pricing-card.studio .feature-dot {
+            background: #64748b;
+        }
+
+        .pricing-card.pro .feature-dot {
+            background: var(--accent-yellow);
+        }
+
+        .pricing-card.power-user .feature-dot {
+            background: var(--accent-purple);
+        }
+
+        .pricing-btn {
+            margin-top: 24px;
+            width: 100%;
+            height: 40px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid rgba(75, 85, 99, 0.6);
+            border-radius: 6px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .pricing-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        /* FAQ Section */
+        .faq {
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            padding: 48px 16px;
+        }
+
+        @media (min-width: 640px) {
+            .faq {
+                padding: 64px 24px;
+            }
+        }
+
+        .faq-content {
+            max-width: 1024px;
+            margin: 0 auto;
+        }
+
+        .faq h2 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        @media (min-width: 640px) {
+            .faq h2 {
+                font-size: 30px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .faq h2 {
+                font-size: 32px;
+            }
+        }
+
+        .faq-list {
+            margin-top: 32px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .faq-question {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        @media (min-width: 640px) {
+            .faq-question {
+                font-size: 18px;
+                padding: 32px 0;
+            }
+        }
+
+        .faq-question:hover {
+            color: var(--text-primary);
+        }
+
+        .faq-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            transition: transform 0.2s;
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .faq-answer-content {
+            padding-bottom: 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        @media (min-width: 640px) {
+            .faq-answer-content {
+                font-size: 16px;
+                padding-bottom: 32px;
+            }
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 500px;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Stats Section */
+        .stats {
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            padding: 48px 16px;
+        }
+
+        @media (min-width: 640px) {
+            .stats {
+                padding: 64px 24px;
+            }
+        }
+
+        .stats-content {
+            max-width: 1408px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            gap: 40px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        @media (min-width: 640px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 64px;
+                font-size: 16px;
+            }
+        }
+
+        .stat-item {
+            text-align: left;
+        }
+
+        @media (min-width: 640px) {
+            .stat-item:nth-child(2) {
+                text-align: center;
+                max-width: 320px;
+                margin: 0 auto;
+            }
+
+            .stat-item:nth-child(3) {
+                padding-left: 64px;
+            }
+
+            @media (min-width: 1024px) {
+                .stat-item:nth-child(3) {
+                    padding-left: 128px;
+                }
+            }
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        @media (min-width: 640px) {
+            .stat-number {
+                font-size: 30px;
+            }
+        }
+
+        .stat-label {
+            margin-top: 4px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        @media (min-width: 640px) {
+            .stat-label {
+                font-size: 16px;
+            }
+        }
+
+        .stat-description {
+            margin-top: 4px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        @media (min-width: 640px) {
+            .stat-description {
+                font-size: 14px;
+            }
+        }
+
+        .cta-box {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            background: rgba(168, 85, 247, 0.05);
+            max-width: 896px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (min-width: 640px) {
+            .cta-box {
+                margin-top: 32px;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: 24px;
+            }
+        }
+
+        .cta-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        @media (min-width: 640px) {
+            .cta-text {
+                font-size: 16px;
+            }
+        }
+
+        .cta-text strong {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .cta-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cta-link {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        @media (min-width: 640px) {
+            .cta-link {
+                font-size: 14px;
+            }
+        }
+
+        .cta-link:hover {
+            color: var(--text-primary);
+            text-decoration: underline;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 48px 16px;
+        }
+
+        @media (min-width: 640px) {
+            footer {
+                padding: 64px 24px;
+            }
+        }
+
+        .footer-content {
+            max-width: 1152px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        @media (min-width: 1024px) {
+            .footer-content {
+                flex-direction: row;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 48px;
+            }
+        }
+
+        .footer-brand {
+            flex-shrink: 0;
+        }
+
+        .footer-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .footer-links {
+            list-style: none;
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .footer-links a {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        @media (min-width: 640px) {
+            .footer-links a {
+                font-size: 16px;
+            }
+        }
+
+        .footer-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .footer-copyright {
+            margin-top: 32px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        @media (min-width: 640px) {
+            .footer-copyright {
+                font-size: 12px;
+            }
+        }
+
+        /* Responsive utilities */
+        @media (max-width: 1023px) {
+            .hidden-mobile {
+                display: none;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .hidden-desktop {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <a href="/" class="logo" aria-label="Alexya">
+                    <img class="hidden-desktop" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30'%3E%3Ctext x='0' y='22' fill='white' font-size='20' font-weight='bold'%3EALEXYA%3C/text%3E%3C/svg%3E" alt="ALEXYA" width="72" height="22">
+                    <img class="hidden-mobile" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50'%3E%3Ctext x='0' y='35' fill='white' font-size='32' font-weight='bold'%3EALEXYA%3C/text%3E%3C/svg%3E" alt="ALEXYA" width="160" height="44">
+                </a>
+                
+                <nav>
+                    <a href="#pricing">Pricing</a>
+                    <a href="#learn">Learn Academy</a>
+                </nav>
+                
+                <div class="auth-buttons">
+                    <a href="#signup" class="btn btn-primary">Sign up for free</a>
+                    <a href="#login" class="btn btn-secondary">Log in</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Hero Section -->
+            <section class="hero">
+                <div class="hero-background">
+                    <div class="gradient-orb gradient-orb-1"></div>
+                    <div class="gradient-orb gradient-orb-2"></div>
+                </div>
+                
+                <div class="hero-content">
+                    <a href="#learn" class="hero-badge">
+                        <span class="badge-new">New</span>
+                        <span>Start mastering AI content.</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hero-badge-icon">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
+                    </a>
+                    
+                    <h1>Create ultra impactful visuals in seconds.</h1>
+                    <p>Alexya gives you a full AI studio to generate videos, visuals and viral trends—no team, no gear, no technical skills required.</p>
+                    
+                    <div class="hero-cta">
+                        <a href="#get-started" class="btn btn-primary btn-lg">
+                            Get Started
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12h14"></path>
+                                <path d="m12 5 7 7-7 7"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section class="features" id="features">
+                <div class="features-content">
+                    <p class="features-tagline">
+                        <strong>One idea.</strong> <span>Infinite possibilities.</span>
+                    </p>
+                    
+                    <h2 style="margin-top: 64px;">Create the most realistic content.</h2>
+                    <p class="features-subtitle">Only the best tools to achieve your goals</p>
+                </div>
+            </section>
+
+            <!-- Use Cases Section -->
+            <section class="use-cases">
+                <div class="use-cases-header">
+                    <h2>Use cases</h2>
+                </div>
+                
+                <div class="use-cases-content">
+                    <div class="use-cases-list">
+                        <div class="use-case-item active" onclick="selectUseCase(this)">
+                            <h3>AI Image Generation</h3>
+                            <p>Generate ultra‑realistic images from a simple text description. Mix reference photos, styles and presets to match your brand in a few seconds.</p>
+                            <a href="#generate-image" class="use-case-btn">Try AI Image Generation</a>
+                        </div>
+                        
+                        <div class="use-case-item" onclick="selectUseCase(this)">
+                            <h3>Master AI Content</h3>
+                            <p>Learn the best way to create content that feels real and you can monetize.</p>
+                        </div>
+                        
+                        <div class="use-case-item" onclick="selectUseCase(this)">
+                            <h3>AI Video Generation</h3>
+                            <p>Turn scripts, images or short clips into vertical videos ready for TikTok, Reels and Shorts. Control framing, pacing and style with an intuitive studio.</p>
+                        </div>
+                        
+                        <div class="use-case-item" onclick="selectUseCase(this)">
+                            <h3>AI Motion Control</h3>
+                            <p>Animate static scenes, control camera movements and lipsync in a single place. Keep full consistency across frames while iterating.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="use-case-video">
+                        <div class="video-container">
+                            <video autoplay muted loop playsinline controls preload="metadata">
+                                <source src="https://cdn.alexya.ai/contenu%20front%20page/TUTO_IMAGE_FINAL_compressed.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Workflow Section -->
+            <section class="workflow" id="workflow">
+                <div class="workflow-content">
+                    <h2>Learn. Create. Earn. Join 30,000 creators already monetizing with us.</h2>
+                </div>
+            </section>
+
+            <!-- Pricing Section -->
+            <section class="pricing" id="pricing">
+                <div class="pricing-content">
+                    <div class="pricing-header">
+                        <h2>CHOOSE YOUR PLAN</h2>
+                    </div>
+                    
+                    <div class="pricing-grid">
+                        <div class="pricing-card starter">
+                            <h3>Starter</h3>
+                            <div class="pricing-price">$9</div>
+                            
+                            <div class="pricing-details">
+                                <div class="pricing-credits">1,900 credits</div>
+                                <div class="pricing-rate">1$ = 211 credits</div>
+                                <ul class="pricing-features">
+                                    <li>
+                                        <span class="feature-dot"></span>
+                                        Up to 34 High Quality
+                                    </li>
+                                    <li>
+                                        <span class="feature-dot"></span>
+                                        Up to 61 Fast Pics
+                                    </li>
+                                    <li>
+                                        <span class="feature-dot"></span>
+                                        Up to 13 Videos
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <a href="#buy" class="pricing-btn">Buy now</a>
+                        </div>
+                        
+                        <div class="pricing-card pro popular">
+                            <div class="pricing-badge">Most Popular</div>
+                            <h3>Pro</h3>
+                            <div class="pricing-price">$29</div>
+                            
+                            <div class="pricing-details">
+                                <div class="pricing-credits">7,400 credits</div>
+                                <div class="pricing-rate">1$ = 255 credits</div>
+                                <ul class="pricing-features">
+                                    <li>
+                                        <span class="feature-dot"></span>
+                                        Up to 134 High Quality
+                                    </li>
+                                    <li>
+                                        <span class="feature-dot"></span>
+                                        Up to 238 Fast Pics
+                                    </li>
+                                    <li>
+                                        <span class="feature-dot"></span>
+                                        Up to 52 Videos
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <a href="#buy" class="pricing-btn">Buy now</a>
+                        </div>
+                        
+                        <div class="pricing-card studio">
+                            <h3>Studio</h3>
+                            <div class="pricing-price">$49</div>
+                            
+                            <div class="pricing-details">
+                                <div class="pricing-credits">12,500 credits</div>
+                                <div class="pricing-rate">1$ = 255 credits</div>
+                                <ul class="pricing-features">
+                                    <li>
+                                        <span class="feature-dot"></span>
+                                        Up to 227 High Quality
+                                    </li>
+                                    <li>
+                                        <span class="feature-dot"></span>
+                                        Up to 403 Fast Pics
+                                    </li>
+                                    <li>
+                                        <span class="feature-dot"></span>
+                                        Up to 89 Videos
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <a href="#buy" class="pricing-btn">Buy now</a>
+                        </div>
+                        
+                        <div class="pricing-card power-user best-value">
+                            <div class="pricing-badge">Best Value</div>
+                            <h3>Power User</h3>
+                            <div class="pricing-price">$149</div>
+                            
+                            <div class="pricing-details">
+                                <div class="pricing-credits">48,000 credits</div>
+                                <div class="pricing-rate">1$ = 322 credits</div>
+                                <ul class="pricing-features">
+                                    <li>
+                                        <span class="feature-dot"></span>
+                                        Up to 872 High Quality
+                                    </li>
+                                    <li>
+                                        <span class="feature-dot"></span>
+                                        Up to 1,548 Fast Pics
+                                    </li>
+                                    <li>
+                                        <span class="feature-dot"></span>
+                                        Up to 342 Videos
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <a href="#buy" class="pricing-btn">Buy now</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ Section -->
+            <section class="faq">
+                <div class="faq-content">
+                    <h2>Frequently asked questions</h2>
+                    
+                    <div class="faq-list">
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                Is my content private and secure? Does Alexya use my inputs or outputs to train its models?
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="faq-icon">
+                                    <path d="m6 9 6 6 6-6"></path>
+                                </svg>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-content">
+                                    No. Your prompts, uploads and generations are private to your account. We do not use your content to train public models, and your data is stored securely with restricted access.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                How do credits work, and how many generations do I get per tool?
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="faq-icon">
+                                    <path d="m6 9 6 6 6-6"></path>
+                                </svg>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-content">
+                                    Each generation consumes a fixed amount of credits depending on the tool and quality mode. High quality images, fast pics and videos have different credit costs, clearly indicated before you launch a render.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                Can I use AI‑generated content commercially, and do I own the rights to it?
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="faq-icon">
+                                    <path d="m6 9 6 6 6-6"></path>
+                                </svg>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-content">
+                                    Yes. On paid plans, you can use your generations commercially and you keep the rights to the content you create, subject to our terms of use and the policies of the platforms where you publish.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                How do pricing plans work?
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="faq-icon">
+                                    <path d="m6 9 6 6 6-6"></path>
+                                </svg>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-content">
+                                    <p style="margin-bottom: 12px;">Alexya uses a one-time payment credit system, not a recurring subscription. When you purchase a pricing plan, you receive credits that can be used across the platform's AI tools.</p>
+                                    <p style="margin-bottom: 12px;">There is no monthly commitment and nothing to cancel. You simply buy credits when you need them.</p>
+                                    <p>Credits can be used across different tools depending on the generation cost of each feature. Unused credits currently do not expire, so you can use them whenever you want.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Section -->
+            <section class="stats">
+                <div class="stats-content">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number">+2 million</div>
+                            <div class="stat-label">Content generated on Alexya</div>
+                            <div class="stat-description">Quality content created by our users.</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-number">+10</div>
+                            <div class="stat-label">Trusted by famous content creators</div>
+                            <div class="stat-description">Only the best tool you need to perform.</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-number">+30,000</div>
+                            <div class="stat-label">Customers trust us</div>
+                            <div class="stat-description">That number keeps growing every day.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="cta-box">
+                        <div class="cta-text">
+                            <p><strong>Get ready to create your first content.</strong></p>
+                        </div>
+                        <div class="cta-actions">
+                            <a href="#studio" class="btn btn-primary btn-lg">
+                                Access the studio
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14"></path>
+                                    <path d="m12 5 7 7-7 7"></path>
+                                </svg>
+                            </a>
+                            <a href="#learn" class="cta-link">Discover Learn Academy</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <a href="/" class="logo" aria-label="Alexya">
+                        <img class="hidden-desktop" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30'%3E%3Ctext x='0' y='22' fill='white' font-size='20' font-weight='bold'%3EALEXYA%3C/text%3E%3C/svg%3E" alt="ALEXYA" width="72" height="22">
+                        <img class="hidden-mobile" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50'%3E%3Ctext x='0' y='35' fill='white' font-size='32' font-weight='bold'%3EALEXYA%3C/text%3E%3C/svg%3E" alt="ALEXYA" width="160" height="44">
+                    </a>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Products</h3>
+                    <ul class="footer-links">
+                        <li><a href="#ai-image">AI Image Generation</a></li>
+                        <li><a href="#ai-video">AI Video Generation</a></li>
+                        <li><a href="#ai-motion">AI Motion Generation</a></li>
+                        <li><a href="#voice">Voice Creation</a></li>
+                        <li><a href="#lipsync">Lipsync Creation</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Get started</h3>
+                    <ul class="footer-links">
+                        <li><a href="#learn">Learn Academy</a></li>
+                        <li><a href="#support">Support</a></li>
+                        <li><a href="#terms">Terms of Service</a></li>
+                        <li><a href="#privacy">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Company</h3>
+                    <ul class="footer-links">
+                        <li><a href="#pricing">Pricing</a></li>
+                        <li><a href="#api">API</a></li>
+                    </ul>
+                    <p class="footer-copyright">© 2025 Alexya. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Toggle FAQ items
+        function toggleFaq(button) {
+            const faqItem = button.parentElement;
+            const isActive = faqItem.classList.contains('active');
+            
+            // Close all FAQ items
+            document.querySelectorAll('.faq-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Open clicked item if it wasn't active
+            if (!isActive) {
+                faqItem.classList.add('active');
+            }
+        }
+
+        // Select use case
+        function selectUseCase(element) {
+            // Remove active class from all items
+            document.querySelectorAll('.use-case-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to clicked item
+            element.classList.add('active');
+        }
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId !== '#') {
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+            });
+        });
+
+        // Add hover effect to hero badge icon
+        const heroBadge = document.querySelector('.hero-badge');
+        if (heroBadge) {
+            heroBadge.addEventListener('mouseenter', () => {
+                const icon = heroBadge.querySelector('.hero-badge-icon');
+                if (icon) {
+                    icon.style.transform = 'translateX(4px)';
+                }
+            });
+            
+            heroBadge.addEventListener('mouseleave', () => {
+                const icon = heroBadge.querySelector('.hero-badge-icon');
+                if (icon) {
+                    icon.style.transform = 'translateX(0)';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
